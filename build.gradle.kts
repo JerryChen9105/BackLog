@@ -4,7 +4,7 @@ plugins {
     id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
-group = "message_queue.workspace"
+group = "backlog.workspace"
 version = "1.0-SNAPSHOT"
 
 repositories {
@@ -23,8 +23,8 @@ javafx {
 }
 
 application {
-    mainModule.set("message_queue.workspace")
-    mainClass.set("message_queue.workspace.App")
+    mainModule.set("backlog.workspace")
+    mainClass.set("backlog.workspace.App")
 
     applicationDefaultJvmArgs = listOf(
         "--enable-native-access=javafx.graphics"
