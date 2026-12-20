@@ -6,9 +6,14 @@ import javafx.scene.layout.VBox;
 public class Screen2 implements IScreenStatus {
 
     private final VBox root;
+    private Runnable refreshAction = () -> {};
 
     public Screen2(double spacing, Node... nodes) {
         root = new VBox(spacing, nodes);
+    }
+
+    public void setRefreshAction(Runnable refreshAction) {
+        this.refreshAction = refreshAction;
     }
 
     @Override
@@ -23,7 +28,7 @@ public class Screen2 implements IScreenStatus {
 
     @Override
     public void refresh() {
-
+        refreshAction.run();
     }
 
     @Override

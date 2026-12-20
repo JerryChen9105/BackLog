@@ -3,9 +3,8 @@ package backlog.workspace.screen_GUI.GUI_interface;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 
-public interface IButton {
+public interface IActionSource {
 
-    void setText(String str);
-    void setOnAction(EventHandler<ActionEvent> value);
+    public void setOnAction(EventHandler<ActionEvent> value);
 
 }

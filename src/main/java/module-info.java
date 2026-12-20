@@ -5,7 +5,9 @@ module MessageQueue.main {
     requires javafx.controls;
 
     exports backlog.workspace to javafx.graphics;
-    exports backlog.workspace.properties_io to javafx.graphics;
-    exports backlog.workspace.message_process to javafx.graphics;
+    exports backlog.workspace.message_service to javafx.graphics;
+    exports backlog.workspace.message_service.id_generator to javafx.graphics;
+    exports backlog.workspace.message_service.message_repository to javafx.graphics;
+    exports backlog.workspace.file_IO to javafx.graphics;
 
 }

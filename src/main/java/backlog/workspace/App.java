@@ -1,5 +1,13 @@
 package backlog.workspace;
 
+import backlog.workspace.file_IO.IFileIO;
+import backlog.workspace.file_IO.MapPropertiesIOAdaptor;
+import backlog.workspace.file_IO.PropertiesIO;
+import backlog.workspace.message_service.MessageService;
+import backlog.workspace.message_service.id_generator.IIdGenerator;
+import backlog.workspace.message_service.id_generator.RandomIdGenerator;
+import backlog.workspace.message_service.message_repository.IMessageRepository;
+import backlog.workspace.message_service.message_repository.PropertiesMessageRepository;
 import backlog.workspace.screen_GUI.screen1.AddMessageButton;
 import backlog.workspace.screen_GUI.screen1.MainScreenTitle;
 import backlog.workspace.screen_GUI.screen1.MessagesScrollPane;
@@ -7,27 +15,21 @@ import backlog.workspace.screen_GUI.screen1.RefreshScreenButton;
 import javafx.application.Application;
 import javafx.scene.Group;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
-import backlog.workspace.message_process.MapPropertiesConvertor;
-import backlog.workspace.properties_io.PropertiesGetter;
-import backlog.workspace.properties_io.PropertiesIO;
-import backlog.workspace.properties_io.PropertiesUpdater;
-import backlog.workspace.screen_GUI.screen1.*;
-import backlog.workspace.screen_GUI.screen1.message_block.IMessageBlock;
-import backlog.workspace.screen_GUI.screen1.message_block.MessageBlock;
 import backlog.workspace.screen_GUI.screen2.CancelButton;
 import backlog.workspace.screen_GUI.screen2.ConfirmButton;
 import backlog.workspace.screen_GUI.screen2.MessageInputField;
 import backlog.workspace.screen_manage.Screen1;
 import backlog.workspace.screen_manage.Screen2;
 import backlog.workspace.screen_manage.ScreenManager;
-import backlog.workspace.message_process.UniqueIdAllocator;
 
 import java.security.SecureRandom;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.random.RandomGenerator;
 
 
 public class App extends Application {
@@ -39,18 +41,32 @@ public class App extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
 
+        // path
         String path = loadMessageDataPathStr();
-        PropertiesIO.setPath(path);
-        PropertiesIO.load();
+        // id generator
+        RandomGenerator random = new SecureRandom();
+        IIdGenerator idGenerator = new RandomIdGenerator(random);
+        // repository
+        IMessageRepository repository = new PropertiesMessageRepository();
+        // adaptor
+        IFileIO<Properties, Properties> propertiesIO = new PropertiesIO();
+        IFileIO<Properties, Map<Long, String>> adaptor = new MapPropertiesIOAdaptor(propertiesIO);
 
-        UniqueIdAllocator idAllocator = new UniqueIdAllocator(
-                new SecureRandom(), PropertiesGetter.getProp()
+
+        // message service
+        MessageService messageService = new MessageService(
+                path,
+                idGenerator,
+                repository,
+                adaptor
         );
 
 
-
+        // screen manager
         ScreenManager screenManager = new ScreenManager();
 
+
+        // screen 1
         MainScreenTitle title = new MainScreenTitle();
         AddMessageButton addMessageButton = new AddMessageButton();
         RefreshScreenButton refreshScreenButton = new RefreshScreenButton();
@@ -62,20 +78,11 @@ public class App extends Application {
                 messagesScrollPane.node()
         );
         screen1.setRefreshAction(() -> {
-            MapPropertiesConvertor.mapToProperties(idAllocator.getAllRecords());
-            List<IMessageBlock> list = new ArrayList<>();
-            idAllocator.getAllRecords().forEach((id, msg) -> {
-                list.add(new MessageBlock(id, msg));
-            });
-            messagesScrollPane.refreshMessages(
-                    idAllocator::popId,
-                    list.toArray(new IMessageBlock[0])
-            );
+            // add code
         });
 
 
-
-
+        // screen 2
         Text txt2 = new Text("Add Task Message");
         CancelButton cancelButton = new CancelButton();
         ConfirmButton confirmButton = new ConfirmButton();
@@ -87,13 +94,12 @@ public class App extends Application {
                 confirmButton.node(),
                 messageInputField.node()
         );
+        screen2.setRefreshAction(() -> {
+            // add code
+        });
 
 
-
-
-        screenManager.register(Screen1.class, screen1)
-                .register(Screen2.class, screen2);
-
+        // config action
         addMessageButton.setOnAction(event -> {
             screenManager.switchTo(Screen2.class);
         });
@@ -105,40 +111,30 @@ public class App extends Application {
             messageInputField.clearTextField();
         });
         confirmButton.setOnAction(event -> {
-            String msg = messageInputField.extractMessage();
-            messageInputField.clearTextField();
-            long id = idAllocator.allocateId(msg);
-            PropertiesUpdater.update(id + "", msg);
-            PropertiesIO.load();
+            // add code
             screenManager.switchTo(Screen1.class);
         });
 
 
-
-        idAllocator.getAllRecords().forEach((id, msg) -> {
-            IMessageBlock block = new MessageBlock(id, msg);
-            block.setOnSelected(selected -> {
-                idAllocator.popId(block.getId());
-                System.out.println(idAllocator.getAllRecords());
-            });
-            messagesScrollPane.addMessagesNode(block);
-        });
+        // config screens
+        screenManager.register(Screen1.class, screen1)
+                .register(Screen2.class, screen2);
+        screenManager.switchTo(Screen1.class);
 
 
-
-
+        // config stage
         Group root = new Group();
         root.getChildren().addAll(
                 screen1.getRoot(),
                 screen2.getRoot()
         );
-
         Scene scene = new Scene(root, 500, 500);
         primaryStage.setScene(scene);
         primaryStage.setResizable(false);
+        primaryStage.setTitle("BackLog");
+        Image icon = new Image("/checkbox.png");
+        primaryStage.getIcons().add(icon);
         primaryStage.show();
-
-        screenManager.switchTo(Screen1.class);
     }
 
     public String loadMessageDataPathStr() throws IllegalArgumentException {

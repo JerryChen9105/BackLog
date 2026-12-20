@@ -1,13 +1,13 @@
 package backlog.workspace.screen_GUI.screen1;
 
+import backlog.workspace.screen_GUI.GUI_interface.IActionSource;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import backlog.workspace.screen_GUI.GUI_interface.INode;
-import backlog.workspace.screen_GUI.GUI_interface.IButton;
 
-public class RefreshScreenButton implements INode, IButton {
+public class RefreshScreenButton implements INode, IActionSource {
 
     private final Button btn;
 
@@ -18,11 +18,6 @@ public class RefreshScreenButton implements INode, IButton {
     @Override
     public Node node() {
         return btn;
-    }
-
-    @Override
-    public void setText(String str) {
-        btn.setText(str);
     }
 
     @Override
