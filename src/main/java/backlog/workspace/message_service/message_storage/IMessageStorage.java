@@ -5,9 +5,9 @@ import java.util.Map;
 
 public interface IMessageStorage {
 
-    Map<Long, String> load();
+    Map<Long, String> load() throws MessageStorageException;
 
-    boolean save(Map<Long, String> idMsgMap);
+    void save(Map<Long, String> idMsgMap) throws MessageStorageException;
 
 
 }

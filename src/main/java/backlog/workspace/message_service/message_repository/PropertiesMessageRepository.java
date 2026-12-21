@@ -3,6 +3,7 @@ package backlog.workspace.message_service.message_repository;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 public class PropertiesMessageRepository implements IMessageRepository {
 
@@ -14,13 +15,13 @@ public class PropertiesMessageRepository implements IMessageRepository {
     }
 
     @Override
-    public String retrieveMessage(long id) {
-        return idMap.get(id);
+    public Optional<String> retrieveMessage(long id) {
+        return Optional.of(idMap.get(id));
     }
 
     @Override
-    public String popMessage(long id) {
-        String msg = retrieveMessage(id);
+    public Optional<String> popMessage(long id) {
+        var msg = retrieveMessage(id);
         idMap.remove(id);
         return msg;
     }
@@ -31,7 +32,12 @@ public class PropertiesMessageRepository implements IMessageRepository {
     }
 
     @Override
+    public boolean isIdExisted(long id) {
+        return retrieveMessage(id).isPresent() || retrieveMessage(id).isEmpty();
+    }
+
+    @Override
     public Map<Long, String> getAllRecords() {
-        return Collections.unmodifiableMap(idMap);
+        return Collections.unmodifiableMap(new LinkedHashMap<>(idMap));
     }
 }

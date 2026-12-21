@@ -19,7 +19,7 @@ public class PropertiesMessageStorage implements IMessageStorage {
     }
 
     @Override
-    public Map<Long, String> load() {
+    public Map<Long, String> load() throws MessageStorageException {
         try {
             var variable = propertiesMapIO.downloadFrom(pathStr);
             Map<Long, String> map = new LinkedHashMap<>();
@@ -29,17 +29,16 @@ public class PropertiesMessageStorage implements IMessageStorage {
             });
             return map;
         } catch (IOException e) {
-            return null;
+            throw new MessageStorageException(e.getMessage());
         }
     }
 
     @Override
-    public boolean save(Map<Long, String> idMsgMap) {
+    public void save(Map<Long, String> idMsgMap) throws MessageStorageException {
         try {
             propertiesMapIO.saveTo(pathStr, idMsgMap);
-            return true;
         } catch (IOException e) {
-            return false;
+            throw new MessageStorageException(e.getMessage());
         }
     }
 

@@ -1,4 +1,4 @@
-package backlog.workspace.message_process;
+package backlog.workspace.message_process.chain_of_responsibility;
 
 public class TagHeadHandler extends MessageProcessHandler {
 

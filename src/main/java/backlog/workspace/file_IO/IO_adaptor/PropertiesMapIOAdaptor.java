@@ -1,14 +1,16 @@
-package backlog.workspace.file_IO;
+package backlog.workspace.file_IO.IO_adaptor;
+
+import backlog.workspace.file_IO.IFileIO;
 
 import java.io.IOException;
 import java.util.Map;
 import java.util.Properties;
 
-public class MapPropertiesIOAdaptor implements IFileIO<Properties, Map<Long, String>> {
+public class PropertiesMapIOAdaptor implements IFileIO<Properties, Map<Long, String>> {
 
     private final IFileIO<Properties, Properties> propertiesIO;
 
-    public MapPropertiesIOAdaptor(IFileIO<Properties, Properties> propertiesIO) {
+    public PropertiesMapIOAdaptor(IFileIO<Properties, Properties> propertiesIO) {
         this.propertiesIO = propertiesIO;
     }
 

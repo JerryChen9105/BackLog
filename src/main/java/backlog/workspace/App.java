@@ -1,15 +1,9 @@
 package backlog.workspace;
 
-import backlog.workspace.file_IO.IFileIO;
-import backlog.workspace.file_IO.MapPropertiesIOAdaptor;
-import backlog.workspace.file_IO.PropertiesIO;
+import backlog.workspace.composition_factory.service_composition.AppServiceComposition;
+import backlog.workspace.composition_factory.service_composition.IServiceComposition;
+import backlog.workspace.message_service.MessagePersistence;
 import backlog.workspace.message_service.MessageService;
-import backlog.workspace.message_service.id_generator.IIdGenerator;
-import backlog.workspace.message_service.id_generator.RandomIdGenerator;
-import backlog.workspace.message_service.message_repository.IMessageRepository;
-import backlog.workspace.message_service.message_repository.PropertiesMessageRepository;
-import backlog.workspace.message_service.message_storage.IMessageStorage;
-import backlog.workspace.message_service.message_storage.PropertiesMessageStorage;
 import backlog.workspace.screen_GUI.screen1.AddMessageButton;
 import backlog.workspace.screen_GUI.screen1.MainScreenTitle;
 import backlog.workspace.screen_GUI.screen1.MessagesScrollPane;
@@ -28,11 +22,6 @@ import backlog.workspace.screen_manage.Screen1;
 import backlog.workspace.screen_manage.Screen2;
 import backlog.workspace.screen_manage.ScreenManager;
 
-import java.security.SecureRandom;
-import java.util.Map;
-import java.util.Properties;
-import java.util.random.RandomGenerator;
-
 
 public class App extends Application {
 
@@ -45,22 +34,14 @@ public class App extends Application {
 
         // path
         String path = loadMessageDataPathStr();
-        // id generator
-        IIdGenerator idGenerator = new RandomIdGenerator(new SecureRandom());
-        // repository
-        IMessageRepository repository = new PropertiesMessageRepository();
-        // adaptor
-        IFileIO<Properties, Map<Long, String>> adaptor = new MapPropertiesIOAdaptor(new PropertiesIO());
-        // storage
-        IMessageStorage storage = new PropertiesMessageStorage(path, adaptor);
 
 
+        // app service factory
+        IServiceComposition serviceComposition = new AppServiceComposition(path);
         // message service
-        MessageService messageService = new MessageService(
-                idGenerator,
-                repository,
-                storage
-        );
+        MessageService messageService = serviceComposition.getMessageService();
+        // message persistence
+        MessagePersistence messagePersistence = serviceComposition.getMessagePersistence();
 
 
         // screen manager

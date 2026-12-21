@@ -1,5 +1,7 @@
 package backlog.workspace.message_service;
 
+import backlog.workspace.message_service.id_allocator.IIdAllocator;
+import backlog.workspace.message_service.id_allocator.IdAllocationException;
 import backlog.workspace.message_service.id_generator.IIdGenerator;
 import backlog.workspace.message_service.id_generator.IdGenerationException;
 import backlog.workspace.message_service.message_repository.IMessageRepository;
@@ -9,55 +11,31 @@ import java.util.Map;
 
 public final class MessageService {
 
-    private final IIdGenerator generator;
     private final IMessageRepository repository;
-    private final IMessageStorage storage;
+    private final IIdAllocator allocator;
 
-    public MessageService(IIdGenerator generator,
-                          IMessageRepository repository,
-                          IMessageStorage storage) {
-        this.generator = generator;
+    public MessageService(IMessageRepository repository,
+                          IIdAllocator allocator) {
         this.repository = repository;
-        this.storage = storage;
+        this.allocator = allocator;
     }
 
-    public long add(String msg) {
-        long id = 0L;
-        int count = 0;
-        String retrieved = null;
-        do {
-            try {
-                id = generator.nextId();
-                retrieved = repository.retrieveMessage(id);
-                count++;
-            } catch (IdGenerationException e) {
-                return 0L;
-            }
-        } while (retrieved != null && count <= 10);
-        if (retrieved != null) return 0L;
-
-        repository.pushMessage(id, msg);
-        return id;
+    public long add(String msg) throws ServiceRequestException {
+        try {
+            long id = allocator.nextAvailableId();
+            repository.pushMessage(id, msg);
+            return id;
+        } catch (Exception e) {
+            throw new ServiceRequestException(e.getMessage());
+        }
     }
 
     public String remove(long id) {
-        return repository.popMessage(id);
+        return repository.popMessage(id).orElse(null);
     }
 
     public Map<Long, String> findAll() {
         return repository.getAllRecords();
-    }
-
-    public boolean load() {
-        var variable = storage.load();
-        if (variable == null) return false;
-
-        variable.forEach(repository::pushMessage);
-        return true;
-    }
-
-    public boolean save() {
-        return storage.save(repository.getAllRecords());
     }
 
 }
