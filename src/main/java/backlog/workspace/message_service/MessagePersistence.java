@@ -1,9 +1,7 @@
 package backlog.workspace.message_service;
 
-import backlog.workspace.message_service.id_allocator.IIdAllocator;
 import backlog.workspace.message_service.message_repository.IMessageRepository;
 import backlog.workspace.message_service.message_storage.IMessageStorage;
-import backlog.workspace.message_service.message_storage.MessageStorageException;
 
 public final class MessagePersistence {
 

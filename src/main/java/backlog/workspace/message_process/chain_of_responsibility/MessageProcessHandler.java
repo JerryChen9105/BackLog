@@ -4,7 +4,7 @@ import java.util.Stack;
 
 public abstract class MessageProcessHandler {
 
-    protected MessageProcessHandler nextHandler = null;
+    protected MessageProcessHandler nextHandler;
 
     public MessageProcessHandler(MessageProcessHandler handler) {
         this.nextHandler = handler;

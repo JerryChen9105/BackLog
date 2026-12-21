@@ -1,11 +1,7 @@
 package backlog.workspace.message_service;
 
 import backlog.workspace.message_service.id_allocator.IIdAllocator;
-import backlog.workspace.message_service.id_allocator.IdAllocationException;
-import backlog.workspace.message_service.id_generator.IIdGenerator;
-import backlog.workspace.message_service.id_generator.IdGenerationException;
 import backlog.workspace.message_service.message_repository.IMessageRepository;
-import backlog.workspace.message_service.message_storage.IMessageStorage;
 
 import java.util.Map;
 

@@ -1,6 +1,5 @@
 package backlog.workspace.message_service.message_storage;
 
-import java.io.IOException;
 import java.util.Map;
 
 public interface IMessageStorage {
