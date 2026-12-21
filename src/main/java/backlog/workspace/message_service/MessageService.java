@@ -3,38 +3,39 @@ package backlog.workspace.message_service;
 import backlog.workspace.message_service.id_generator.IIdGenerator;
 import backlog.workspace.message_service.id_generator.IdGenerationException;
 import backlog.workspace.message_service.message_repository.IMessageRepository;
-import backlog.workspace.file_IO.IFileIO;
+import backlog.workspace.message_service.message_storage.IMessageStorage;
 
 import java.util.Map;
-import java.util.Properties;
 
 public final class MessageService {
 
-    private final String pathStr;
     private final IIdGenerator generator;
     private final IMessageRepository repository;
-    private final IFileIO<Properties, Map<Long, String>> mapPropertiesIO;
+    private final IMessageStorage storage;
 
-    public MessageService(String pathStr,
-                          IIdGenerator generator,
+    public MessageService(IIdGenerator generator,
                           IMessageRepository repository,
-                          IFileIO<Properties, Map<Long, String>> mapPropertiesIO
-                        ) {
-        this.pathStr = pathStr;
+                          IMessageStorage storage) {
         this.generator = generator;
         this.repository = repository;
-        this.mapPropertiesIO = mapPropertiesIO;
+        this.storage = storage;
     }
 
     public long add(String msg) {
         long id = 0L;
-        while (true) {
+        int count = 0;
+        String retrieved = null;
+        do {
             try {
                 id = generator.nextId();
-                break;
+                retrieved = repository.retrieveMessage(id);
+                count++;
+            } catch (IdGenerationException e) {
+                return 0L;
             }
-            catch (IdGenerationException _) {}
-        }
+        } while (retrieved != null && count <= 10);
+        if (retrieved != null) return 0L;
+
         repository.pushMessage(id, msg);
         return id;
     }
@@ -48,23 +49,15 @@ public final class MessageService {
     }
 
     public boolean load() {
-        var variable = mapPropertiesIO.downloadFrom(pathStr);
+        var variable = storage.load();
         if (variable == null) return false;
 
-        variable.forEach((k, v) -> {
-            try {
-                repository.pushMessage(
-                        Long.parseLong(k.toString()),
-                        v.toString()
-                );
-            } catch (NumberFormatException _) {}
-        });
+        variable.forEach(repository::pushMessage);
         return true;
     }
 
     public boolean save() {
-        return mapPropertiesIO.saveTo(pathStr, repository.getAllRecords());
+        return storage.save(repository.getAllRecords());
     }
-
 
 }

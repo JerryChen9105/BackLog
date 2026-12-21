@@ -9,5 +9,6 @@ module MessageQueue.main {
     exports backlog.workspace.message_service.id_generator to javafx.graphics;
     exports backlog.workspace.message_service.message_repository to javafx.graphics;
     exports backlog.workspace.file_IO to javafx.graphics;
+    exports backlog.workspace.message_service.message_storage to javafx.graphics;
 
 }

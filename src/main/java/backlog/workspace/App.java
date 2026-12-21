@@ -8,6 +8,8 @@ import backlog.workspace.message_service.id_generator.IIdGenerator;
 import backlog.workspace.message_service.id_generator.RandomIdGenerator;
 import backlog.workspace.message_service.message_repository.IMessageRepository;
 import backlog.workspace.message_service.message_repository.PropertiesMessageRepository;
+import backlog.workspace.message_service.message_storage.IMessageStorage;
+import backlog.workspace.message_service.message_storage.PropertiesMessageStorage;
 import backlog.workspace.screen_GUI.screen1.AddMessageButton;
 import backlog.workspace.screen_GUI.screen1.MainScreenTitle;
 import backlog.workspace.screen_GUI.screen1.MessagesScrollPane;
@@ -44,21 +46,20 @@ public class App extends Application {
         // path
         String path = loadMessageDataPathStr();
         // id generator
-        RandomGenerator random = new SecureRandom();
-        IIdGenerator idGenerator = new RandomIdGenerator(random);
+        IIdGenerator idGenerator = new RandomIdGenerator(new SecureRandom());
         // repository
         IMessageRepository repository = new PropertiesMessageRepository();
         // adaptor
-        IFileIO<Properties, Properties> propertiesIO = new PropertiesIO();
-        IFileIO<Properties, Map<Long, String>> adaptor = new MapPropertiesIOAdaptor(propertiesIO);
+        IFileIO<Properties, Map<Long, String>> adaptor = new MapPropertiesIOAdaptor(new PropertiesIO());
+        // storage
+        IMessageStorage storage = new PropertiesMessageStorage(path, adaptor);
 
 
         // message service
         MessageService messageService = new MessageService(
-                path,
                 idGenerator,
                 repository,
-                adaptor
+                storage
         );
 
 

@@ -18,7 +18,7 @@ public class RandomIdGenerator implements IIdGenerator {
         do {
             id = randomGenerator.nextLong();
             count++;
-        } while (id == 0L || count <= 10);
+        } while (id == 0L && count <= 20);
         if (id == 0L) throw new IdGenerationException("generated 0L ID");
         return id;
     }

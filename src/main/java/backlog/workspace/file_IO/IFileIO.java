@@ -1,9 +1,10 @@
 package backlog.workspace.file_IO;
 
+import java.io.IOException;
 import java.util.Properties;
 
 public interface IFileIO<T, V> {
-    T downloadFrom(String path);
+    T downloadFrom(String path) throws IOException ;
 
-    boolean saveTo(String path, V obj);
+    void saveTo(String path, V obj) throws IOException;
 }
